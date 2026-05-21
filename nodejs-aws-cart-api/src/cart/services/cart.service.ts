@@ -17,8 +17,8 @@ export class CartService {
     return {
       id: entity.id,
       user_id: entity.userId,
-      created_at: Number(entity.createdAt),
-      updated_at: Number(entity.updatedAt),
+      created_at: entity.createdAt.getTime(),
+      updated_at: entity.updatedAt.getTime(),
       status: entity.status,
       items: entity.items,
     };
@@ -35,12 +35,8 @@ export class CartService {
   }
 
   async createByUserId(userId: string): Promise<Cart> {
-    const timestamp = Date.now();
-
     const userCart = this.cartRepository.create({
       userId,
-      createdAt: String(timestamp),
-      updatedAt: String(timestamp),
       status: CartStatuses.OPEN,
       items: [],
     });
@@ -74,19 +70,20 @@ export class CartService {
       userCart.items[index] = payload;
     }
 
-    userCart.updated_at = Date.now();
-
-    await this.cartRepository.update(
-      {
+    const entity = await this.cartRepository.findOne({
+      where: {
         id: userCart.id,
       },
-      {
-        updatedAt: String(userCart.updated_at),
-        items: userCart.items,
-      },
-    );
+    });
 
-    return userCart;
+    if (!entity) {
+      return userCart;
+    }
+
+    entity.items = userCart.items;
+    const updated = await this.cartRepository.save(entity);
+
+    return this.toModel(updated);
   }
 
   async removeByUserId(userId: string): Promise<void> {

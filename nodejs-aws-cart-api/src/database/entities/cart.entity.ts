@@ -1,4 +1,10 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 import { CartItem, CartStatuses } from '../../cart/models';
 
@@ -10,11 +16,11 @@ export class CartEntity {
   @Column({ name: 'user_id', unique: true })
   userId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
-  createdAt: string;
+  @CreateDateColumn({ name: 'created_at', type: 'timestamp with time zone' })
+  createdAt: Date;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
-  updatedAt: string;
+  @UpdateDateColumn({ name: 'updated_at', type: 'timestamp with time zone' })
+  updatedAt: Date;
 
   @Column({ type: 'varchar' })
   status: CartStatuses;
